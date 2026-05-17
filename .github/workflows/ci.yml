@@ -1,3 +1,27 @@
-Команда AT признана нерекомендуемой. Используйте вместо нее schtasks.exe.
+name: CI
 
-Такой запрос не поддерживается.
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0
+    - name: Restore dependencies
+      run: dotnet restore
+    - name: Build
+      run: dotnet build --no-restore
+    - name: Run tests
+      run: dotnet test --no-build
+    - name: Linting
+      run: dotnet format --verify-no-changes
+    - name: Docker build
+      run: docker build -t helpdesk-api -f Helpdesk.API/Dockerfile .
